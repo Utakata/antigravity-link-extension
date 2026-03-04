@@ -1,0 +1,11 @@
+{
+    "extension.description": "Mobile upload and voice-to-text bridge for Antigravity",
+    "command.start": "Start Server",
+    "command.stop": "Stop Server",
+    "command.showQR": "Show QR Code",
+    "command.selectNetwork": "Select Network Interface",
+    "config.port": "Port for the local upload server",
+    "config.autoStart": "Start Antigravity Link automatically when VS Code launches",
+    "config.useHttps": "Serve the mobile bridge over HTTPS with a self-signed certificate",
+    "config.preferredNetwork": "Preferred network interface to use for the local IP address (e.g. Wi-Fi, Ethernet). If empty, the best guess is used."
+}

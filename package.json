@@ -1,7 +1,7 @@
 {
     "name": "antigravity-link-extension",
     "displayName": "Antigravity Link",
-    "description": "Mobile upload and voice-to-text bridge for Antigravity",
+    "description": "%extension.description%",
     "icon": "icon.png",
     "version": "1.0.11",
     "license": "MIT",
@@ -25,17 +25,22 @@
         "commands": [
             {
                 "command": "antigravity-link.start",
-                "title": "Start Server",
+                "title": "%command.start%",
                 "category": "Antigravity Link"
             },
             {
                 "command": "antigravity-link.stop",
-                "title": "Stop Server",
+                "title": "%command.stop%",
                 "category": "Antigravity Link"
             },
             {
                 "command": "antigravity-link.showQR",
-                "title": "Show QR Code",
+                "title": "%command.showQR%",
+                "category": "Antigravity Link"
+            },
+            {
+                "command": "antigravity-link.selectNetworkInterface",
+                "title": "%command.selectNetwork%",
                 "category": "Antigravity Link"
             }
         ],
@@ -45,17 +50,22 @@
                 "antigravityLink.port": {
                     "type": "number",
                     "default": 3000,
-                    "description": "Port for the local upload server"
+                    "description": "%config.port%"
                 },
                 "antigravityLink.autoStart": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Start Antigravity Link automatically when VS Code launches"
+                    "description": "%config.autoStart%"
                 },
                 "antigravityLink.useHttps": {
                     "type": "boolean",
                     "default": true,
-                    "description": "Serve the mobile bridge over HTTPS with a self-signed certificate"
+                    "description": "%config.useHttps%"
+                },
+                "antigravityLink.preferredNetworkInterface": {
+                    "type": "string",
+                    "default": "",
+                    "description": "%config.preferredNetwork%"
                 }
             }
         }

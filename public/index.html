@@ -10,6 +10,76 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#1a1a1a">
     <title>Antigravity Link</title>
+    <script>
+        const translations = {
+            en: {
+                title: "Antigravity Link",
+                activeInstance: "Active Instance:",
+                notConnected: "Not connected",
+                typeMessage: "Type a message...",
+                uploadFiles: "Upload Files",
+                selectFiles: "Select files to upload",
+                dictationStarted: "Dictation started... (Speak now)",
+                dictationEnded: "Dictation ended.",
+                dictationError: "Dictation error: ",
+                micPermission: "HTTPS is required for microphone access.",
+                dictate: "Dictate",
+                send: "Send",
+                statusConnecting: "Connecting...",
+                statusReconnecting: "Reconnecting...",
+                statusDisconnected: "Disconnected. Reconnecting...",
+                fileLimit: "File too large (limit ",
+                uploadFailed: "Upload failed: ",
+                uploadSuccess: "Upload successful!",
+                targetSwitched: "Target switched to ",
+                unauthorized: "Unauthorized. Check your token.",
+                unknownError: "Unknown error"
+            },
+            ja: {
+                title: "Antigravity Link",
+                activeInstance: "接続先インスタンス:",
+                notConnected: "未接続",
+                typeMessage: "メッセージを入力...",
+                uploadFiles: "ファイルをアップロード",
+                selectFiles: "アップロードするファイルを選択",
+                dictationStarted: "音声入力開始... (話してください)",
+                dictationEnded: "音声入力終了",
+                dictationError: "音声入力エラー: ",
+                micPermission: "マイクへのアクセスにはHTTPS接続が必要です。",
+                dictate: "音声入力",
+                send: "送信",
+                statusConnecting: "接続中...",
+                statusReconnecting: "再接続中...",
+                statusDisconnected: "切断されました。再接続しています...",
+                fileLimit: "ファイルが大きすぎます (制限 ",
+                uploadFailed: "アップロード失敗: ",
+                uploadSuccess: "アップロード成功！",
+                targetSwitched: "接続先を変更しました: ",
+                unauthorized: "認証エラー。トークンを確認してください。",
+                unknownError: "不明なエラー"
+            }
+        };
+
+        const lang = (navigator.language || navigator.userLanguage).startsWith('ja') ? 'ja' : 'en';
+        const t = (key) => translations[lang][key] || key;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            document.title = t('title');
+
+            // Translate static elements if they exist
+            const activeInstanceLabel = document.querySelector('.status-bar span:first-child');
+            if (activeInstanceLabel && activeInstanceLabel.textContent.includes('Active Instance')) {
+                activeInstanceLabel.innerHTML = `<i class="status-indicator" id="status-indicator"></i> ${t('activeInstance')}`;
+            }
+
+            const messageInput = document.getElementById('messageInput');
+            if (messageInput) messageInput.placeholder = t('typeMessage');
+
+            const emptyState = document.querySelector('.empty-state p');
+            if (emptyState) emptyState.textContent = t('notConnected');
+        });
+    </script>
+
     <style>
         :root {
             --bg-deep: hsl(240, 10%, 8%);
