@@ -1,0 +1,11 @@
+{
+    "extension.description": "Antigravityのモバイルアップロードおよび音声入力ブリッジ",
+    "command.start": "サーバーを起動",
+    "command.stop": "サーバーを停止",
+    "command.showQR": "QRコードを表示",
+    "command.selectNetwork": "ネットワークインターフェースを選択",
+    "config.port": "ローカルアップロードサーバーのポート",
+    "config.autoStart": "VS Code起動時にAntigravity Linkを自動的に開始する",
+    "config.useHttps": "自己署名証明書を使用してHTTPS経由でモバイルブリッジを提供する",
+    "config.preferredNetwork": "ローカルIPアドレスに使用する優先ネットワークインターフェース (例: Wi-Fi, Ethernet)。 空の場合、最適なものが自動的に推測されます。"
+}

@@ -1,3 +1,5 @@
+import * as vscode from 'vscode';
+import { localize } from '../utils/i18n';
 import express, { Router } from 'express';
 import https from 'https';
 import http from 'http';
@@ -283,7 +285,7 @@ export class AntigravityServer {
             const cdp = this.state.activeTargetId
                 ? this.state.cdpConnections.find(c => c.id === this.state.activeTargetId)
                 : this.state.cdpConnections[0];
-            if (!cdp) return res.status(503).json({ error: 'CDP not connected' });
+            if (!cdp) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
             const activeCdp = cdp;
             try {
                 const result = await injectMessage(activeCdp, message);
@@ -299,7 +301,7 @@ export class AntigravityServer {
             const cdp = this.state.activeTargetId
                 ? this.state.cdpConnections.find(c => c.id === this.state.activeTargetId)
                 : this.state.cdpConnections[0];
-            if (!cdp) return res.status(503).json({ error: 'CDP not connected' });
+            if (!cdp) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
             const activeCdp = cdp;
 
             try {
@@ -321,7 +323,7 @@ export class AntigravityServer {
             const cdp = this.state.activeTargetId
                 ? this.state.cdpConnections.find(c => c.id === this.state.activeTargetId)
                 : this.state.cdpConnections[0];
-            if (!cdp) return res.status(503).json({ error: 'CDP not connected' });
+            if (!cdp) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
 
             try {
                 const activeCdp = cdp;
@@ -405,7 +407,7 @@ export class AntigravityServer {
             })()`;
 
             try {
-                if (this.state.cdpConnections.length === 0) return res.status(503).json({ error: 'CDP not connected' });
+                if (this.state.cdpConnections.length === 0) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
 
                 const allResults: any[] = [];
                 for (const cdp of this.state.cdpConnections) {
@@ -434,12 +436,12 @@ export class AntigravityServer {
 
         // Debug: snapshot capture diagnostics
         router.get('/debug/capture', async (_req, res) => {
-            if (this.state.cdpConnections.length === 0) return res.status(503).json({ error: 'CDP not connected' });
+            if (this.state.cdpConnections.length === 0) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
 
             const cdp = this.state.activeTargetId
                 ? this.state.cdpConnections.find(c => c.id === this.state.activeTargetId)
                 : this.state.cdpConnections[0];
-            if (!cdp) return res.status(503).json({ error: 'CDP not connected' });
+            if (!cdp) return res.status(503).json({ error: localize('mobileDebugUploadProbe') });
 
             try {
                 const result = await captureSnapshotDebug(cdp);
@@ -522,12 +524,35 @@ export class AntigravityServer {
                             }
                         }
                     }
-                    const priorityMatch = candidates.find(c =>
-                        /wi-fi|ethernet|wireless|en[0-9]|eth[0-9]/i.test(c.name)
-                    );
-                    const cleanIp = priorityMatch || candidates.find(c =>
-                        !/virtual|vbox|wsl|vpn|tailscale/i.test(c.name)
-                    ) || candidates[0];
+
+                    const config = vscode.workspace.getConfiguration('antigravityLink');
+                    const preferredNetwork = config.get<string>('preferredNetworkInterface', '');
+
+                    let targetIp = null;
+                    if (preferredNetwork) {
+                        targetIp = candidates.find(c => c.name === preferredNetwork);
+                    }
+
+                    if (!targetIp) {
+                        // Avoid known virtual interfaces completely if possible
+                        const filteredCandidates = candidates.filter(c =>
+                            !/virtual|vbox|wsl|vpn|tailscale|hyper-v|vEthernet/i.test(c.name) &&
+                            // Exclude typical APIPA or Docker/VM local ranges that aren't primarily internet-facing if possible
+                            !c.addr.startsWith('172.1') && !c.addr.startsWith('172.2') && !c.addr.startsWith('172.3') &&
+                            !c.addr.startsWith('169.254')
+                        );
+
+                        const workingCandidates = filteredCandidates.length > 0 ? filteredCandidates : candidates;
+
+                        const priorityMatch = workingCandidates.find(c =>
+                            /wi-fi|ethernet|wireless|en[0-9]|eth[0-9]/i.test(c.name)
+                        );
+
+                        targetIp = priorityMatch || workingCandidates[0];
+                    }
+
+                    const cleanIp = targetIp;
+
                     if (cleanIp) localIp = cleanIp.addr;
 
                     const protocol = this.useHttps ? 'https' : 'http';

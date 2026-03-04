@@ -1,4 +1,6 @@
+import { localize } from './utils/i18n';
 import * as vscode from 'vscode';
+import * as os from 'os';
 import { AntigravityServer } from './server/index';
 import qrcode from 'qrcode';
 
@@ -12,7 +14,7 @@ let globalContext: vscode.ExtensionContext;
 export async function activate(context: vscode.ExtensionContext) {
     globalContext = context;
     outputChannel = vscode.window.createOutputChannel("Antigravity Link");
-    outputChannel.appendLine("🚀 Antigravity Link: Activating...");
+    outputChannel.appendLine(localize('activating'));
 
     // Status Bar Item
     statusBarItem = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
@@ -29,6 +31,9 @@ export async function activate(context: vscode.ExtensionContext) {
         }),
         vscode.commands.registerCommand('antigravity-link.showQR', async () => {
             await showQR();
+        }),
+        vscode.commands.registerCommand('antigravity-link.selectNetworkInterface', async () => {
+            await selectNetworkInterface();
         })
     );
 
@@ -43,7 +48,7 @@ export async function activate(context: vscode.ExtensionContext) {
 
 async function startServer(context: vscode.ExtensionContext) {
     if (server) {
-        vscode.window.showInformationMessage("Antigravity Link server is already running.");
+        vscode.window.showInformationMessage(localize('alreadyRunning'));
         return;
     }
 
@@ -62,9 +67,9 @@ async function startServer(context: vscode.ExtensionContext) {
         console.log(`[Extension] Server started: ${urls.localUrl}`);
         console.log(`[Extension] Secure URL: ${urls.secureUrl}`);
 
-        outputChannel.appendLine(`✅ Server running!`);
-        outputChannel.appendLine(`   Local:  ${urls.localUrl}`);
-        outputChannel.appendLine(`   Secure: ${urls.secureUrl}`);
+        outputChannel.appendLine(localize('serverStarted'));
+        outputChannel.appendLine(localize('local') + urls.localUrl);
+        outputChannel.appendLine(localize('secure') + urls.secureUrl);
 
         // Store URLs for QR generation
         context.workspaceState.update('ag_urls', urls);
@@ -75,33 +80,34 @@ async function startServer(context: vscode.ExtensionContext) {
         await showQR();
     } catch (e) {
         server = null;
-        outputChannel.appendLine(`❌ Failed to start server: ${e}`);
-        vscode.window.showErrorMessage(`Antigravity Link failed to start: ${e}`);
+        outputChannel.appendLine(`${localize('failedStart')} ${e}`);
+        vscode.window.showErrorMessage(`${localize('failedStartPopup')} ${e}`);
         updateStatusBar(false);
     }
 }
 
 async function stopServer() {
     if (!server) {
-        vscode.window.showInformationMessage("Antigravity Link server is not running.");
+        vscode.window.showInformationMessage(localize('notRunningInfo'));
         return;
     }
 
     try {
         server.stop();
         server = null;
-        outputChannel.appendLine("🛑 Server stopped.");
-        vscode.window.showInformationMessage("Antigravity Link server stopped.");
+        outputChannel.appendLine(localize('serverStopped'));
+        vscode.window.showInformationMessage(localize('serverStoppedPopup'));
         updateStatusBar(false);
     } catch (e) {
-        vscode.window.showErrorMessage(`Failed to stop server: ${e}`);
+        vscode.window.showErrorMessage(`${localize('failedStop')} ${e}`);
     }
 }
 
 async function showQR() {
     if (!server) {
-        const selection = await vscode.window.showWarningMessage("Server is not running.", "Start Server");
-        if (selection === "Start Server") {
+        const startServerAction = localize('startServerAction');
+        const selection = await vscode.window.showWarningMessage(localize('notRunningWarning'), startServerAction);
+        if (selection === startServerAction) {
             await startServer(globalContext);
         }
         return;
@@ -113,11 +119,11 @@ async function showQR() {
         const token = (server as any).token || '';
 
         console.log(`[Extension] showQR: secureUrl="${secureUrl}", localUrl="${localUrl}"`);
-        outputChannel.appendLine(`[Extension] Generating QR for: ${secureUrl || localUrl}`);
+        outputChannel.appendLine(`[Extension] ${localize('generatingQR')} ${secureUrl || localUrl}`);
 
         const displayUrl = secureUrl || localUrl;
         if (!displayUrl || displayUrl === 'https://:' || displayUrl === 'http://:') {
-            vscode.window.showErrorMessage("No valid server URL available for QR generation. Please wait or restart the server.");
+            vscode.window.showErrorMessage(localize('noValidUrl'));
             return;
         }
 
@@ -145,9 +151,9 @@ async function showQR() {
                 </style>
             </head>
             <body>
-                <h1>📱 Scan to Connect</h1>
+                <h1>${localize('scanToConnect')}</h1>
                 <img src="${qrDataUrl}" width="300" height="300" />
-                <p>Connect your mobile device to control Antigravity.</p>
+                <p>${localize('scanInstructions')}</p>
                 <p>URL: <span class="url">${displayUrl}</span></p>
                 <p>Token: <span class="url">${token}</span></p>
             </body>
@@ -155,18 +161,18 @@ async function showQR() {
         `;
 
     } catch (e) {
-        vscode.window.showErrorMessage(`Failed to generate QR: ${e}`);
+        vscode.window.showErrorMessage(`${localize('failedGenerateQR')} ${e}`);
     }
 }
 
 function updateStatusBar(running: boolean, port?: number) {
     if (running) {
         statusBarItem.text = `$(broadcast) Link: ${port}`;
-        statusBarItem.tooltip = "Antigravity Link Server Running - Click to Show QR";
+        statusBarItem.tooltip = localize('linkRunning');
         statusBarItem.show();
     } else {
         statusBarItem.text = `$(broadcast) Link: Off`;
-        statusBarItem.tooltip = "Antigravity Link Server Stopped - Click to Start";
+        statusBarItem.tooltip = localize('linkStopped');
         statusBarItem.command = "antigravity-link.start";
         statusBarItem.show();
     }
@@ -175,5 +181,44 @@ function updateStatusBar(running: boolean, port?: number) {
 export function deactivate() {
     if (server) {
         server.stop();
+    }
+}
+
+async function selectNetworkInterface() {
+    const interfaces = os.networkInterfaces();
+    const items: vscode.QuickPickItem[] = [];
+
+    items.push({
+        label: localize('networkAuto'),
+        description: "",
+        detail: "Let the extension choose the best IP automatically"
+    });
+
+    for (const name of Object.keys(interfaces)) {
+        for (const iface of interfaces[name] || []) {
+            if (!iface.internal && iface.family === 'IPv4') {
+                items.push({
+                    label: name,
+                    description: iface.address,
+                    detail: "IPv4"
+                });
+            }
+        }
+    }
+
+    if (items.length === 1) {
+        vscode.window.showInformationMessage(localize('noNetworkFound'));
+        return;
+    }
+
+    const selected = await vscode.window.showQuickPick(items, {
+        placeHolder: localize('selectNetworkPrompt')
+    });
+
+    if (selected) {
+        const config = vscode.workspace.getConfiguration('antigravityLink');
+        const valueToSave = selected.label === localize('networkAuto') ? "" : selected.label;
+        await config.update('preferredNetworkInterface', valueToSave, vscode.ConfigurationTarget.Global);
+        vscode.window.showInformationMessage(localize('networkSaved') + selected.label);
     }
 }
